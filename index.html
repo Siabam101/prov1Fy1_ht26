@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provresultat | Fysik 1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        physics: {
+                            50: '#f0f3ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#1e1b4b',
+                            950: '#0f0e26'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600/20 border border-indigo-500/30 rounded-2xl text-indigo-400">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-white text-lg tracking-tight uppercase italic flex items-center gap-2">
+                        Fysik 1 <span class="text-xs font-semibold not-italic text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">Klass NA</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">Hämta dina AI-bedömda provresultat</p>
+                </div>
+            </div>
+            <div class="text-xs font-semibold text-slate-400 bg-slate-800/50 px-3 py-1.5 rounded-xl border border-slate-700/50">
+                HT26
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full flex flex-col justify-center">
+
+        <!-- Login / Code Input Card -->
+        <div id="login-card" class="max-w-md mx-auto w-full bg-slate-900/80 backdrop-blur-2xl p-8 rounded-3xl border border-slate-800 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex p-3 bg-indigo-500/10 text-indigo-400 rounded-2xl mb-1 border border-indigo-500/20">
+                    <i data-lucide="key-round" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white tracking-tight uppercase">Mata in kod</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Mata in din sexsiffriga pseudonymkod för att visa ditt provresultat.
+                </p>
+            </div>
+
+            <form id="code-form" onsubmit="handleLookup(event)" class="space-y-4">
+                <div>
+                    <label for="code-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Pseudonym (6 siffror)</label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="code-input"
+                            maxlength="6"
+                            placeholder="000000"
+                            pattern="[0-9]{6}"
+                            required
+                            class="w-full bg-slate-950 text-white font-mono text-center text-2xl font-bold py-4 px-4 rounded-2xl border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all tracking-widest placeholder:text-slate-700"
+                            autocomplete="off"
+                        />
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                            <i data-lucide="hash" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Message Banner -->
+                <div id="error-message" class="hidden p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 text-xs flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 flex-shrink-0"></i>
+                    <span id="error-text">Hittade inget resultat för denna kod.</span>
+                </div>
+
+                <button 
+                    type="submit" 
+                    id="submit-btn"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider py-4 rounded-2xl shadow-lg shadow-indigo-600/30 transition-all flex justify-center items-center gap-2 text-xs"
+                >
+                    <span>Hämta Provresultat</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-800/80 text-center">
+                <p class="text-[11px] text-slate-500">
+                    Har du glömt din kod? Kontakta din ämneslärare.
+                </p>
+            </div>
+        </div>
+
+        <!-- Welcome Step (Shown after valid code input) -->
+        <div id="welcome-card" class="hidden max-w-lg mx-auto w-full">
+            <div class="bg-slate-900/90 backdrop-blur-2xl p-8 rounded-3xl border border-slate-800 shadow-2xl space-y-6 text-center">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <span class="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20" id="welcome-code-badge">
+                        Kod: XXXXXX
+                    </span>
+                    <button 
+                        onclick="resetView()" 
+                        class="text-xs font-semibold text-slate-400 hover:text-white p-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-all flex items-center gap-1.5"
+                        title="Mata in en annan kod"
+                    >
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Byt kod</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3 py-2">
+                    <div class="inline-flex p-3 bg-emerald-500/10 text-emerald-400 rounded-2xl mb-1 border border-emerald-500/20">
+                        <i data-lucide="sparkles" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white tracking-tight">Välkommen!</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed font-medium">
+                        Klicka på länken nedan för att få se AI-feedbacken som du samtyckt till att få:
+                    </p>
+                </div>
+
+                <div class="pt-2">
+                    <button 
+                        onclick="openFullscreenFeedback()" 
+                        class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold uppercase tracking-wider py-4 px-6 rounded-2xl shadow-xl shadow-indigo-600/30 transition-all flex justify-center items-center gap-3 text-xs"
+                    >
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                        <span>Visa AI-Feedback för Provresultat</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fullscreen Viewer Modal (Shown when clicking link) -->
+        <div id="fullscreen-viewer" class="hidden fixed inset-0 z-[100] bg-slate-950 flex flex-col">
+            <!-- Top Toolbar -->
+            <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex justify-between items-center shadow-lg">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-white text-sm tracking-tight" id="viewer-title">AI-Feedback</h3>
+                        <p class="text-[10px] text-slate-400">Förhandsgranskning</p>
+                    </div>
+                </div>
+
+                <button 
+                    onclick="resetView()" 
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-indigo-600/20 transition-all"
+                >
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Mata in kod igen</span>
+                </button>
+            </div>
+
+            <!-- PDF Viewer Frame in Fullscreen -->
+            <div class="flex-1 w-full bg-slate-950 relative overflow-hidden select-none" oncontextmenu="return false;">
+                <iframe 
+                    id="pdf-frame" 
+                    src="" 
+                    class="w-full h-full border-none"
+                    title="Provresultat PDF"
+                ></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 bg-slate-950 py-6 text-center text-slate-500 text-xs">
+        <p>Fysik 1 • AI-Assisterad Bedömning • ProvKollen HT26</p>
+    </footer>
+
+    <!-- Script Handling -->
+    <script>
+        // Init Lucide icons
+        lucide.createIcons();
+
+        // Global variable for current loaded file
+        let currentPdfPath = '';
+
+        // Lista med existerande pseudonymer/filer i repositoriet
+        const pdfFiles = {
+    "000000": "Provaterkoppling_000000(1).pdf",
+    "042042": "Provaterkoppling_042042(1).pdf",
+    "106776": "Provaterkoppling_106776(1).pdf",
+    "121483": "Provaterkoppling_121483(1).pdf",
+    "123321": "Provaterkoppling_123321(1).pdf",
+    "123457": "Provaterkoppling_123457.pdf",
+    "131204": "Provaterkoppling_131204(1).pdf",
+    "314159": "Provaterkoppling_314159(1).pdf",
+    "345678": "Provaterkoppling_345678(1).pdf",
+    "654321": "Provaterkoppling_654321(1).pdf",
+    "694282": "Provaterkoppling_694282(2).pdf",
+    "801213": "Provaterkoppling_801213(1).pdf"
+};
+
+        function handleLookup(event) {
+            event.preventDefault();
+            const input = document.getElementById('code-input').value.trim();
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+
+            errorDiv.classList.add('hidden');
+
+            if (!/^\d{6}$/.test(input)) {
+                errorText.textContent = "Vänligen ange exakt 6 siffror.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            const fileName = pdfFiles[input];
+            if (fileName) {
+                showWelcomeScreen(input, fileName);
+            } else {
+                errorText.textContent = "Hittade inget provresultat för denna kod.";
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function showWelcomeScreen(code, fileName) {
+            document.getElementById('login-card').classList.add('hidden');
+            document.getElementById('welcome-code-badge').textContent = `Kod: ${code}`;
+            document.getElementById('viewer-title').textContent = `AI-Feedback (${code})`;
+            
+            // Inkludera PDF-parametrar för att dölja verktygsfält, spara-knappar och navigeringspaneler
+            currentPdfPath = `./${encodeURIComponent(fileName)}#toolbar=0&navpanes=0&scrollbar=0`;
+
+            document.getElementById('welcome-card').classList.remove('hidden');
+        }
+
+        function openFullscreenFeedback() {
+            document.getElementById('welcome-card').classList.add('hidden');
+            const pdfFrame = document.getElementById('pdf-frame');
+            pdfFrame.src = currentPdfPath;
+            
+            document.getElementById('fullscreen-viewer').classList.remove('hidden');
+        }
+
+        function resetView() {
+            document.getElementById('fullscreen-viewer').classList.add('hidden');
+            document.getElementById('welcome-card').classList.add('hidden');
+            document.getElementById('login-card').classList.remove('hidden');
+            
+            document.getElementById('code-input').value = '';
+            document.getElementById('pdf-frame').src = '';
+            document.getElementById('error-message').classList.add('hidden');
+            currentPdfPath = '';
+        }
+    </script>
+</body>
+</html>
